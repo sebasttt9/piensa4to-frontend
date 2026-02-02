@@ -1450,6 +1450,38 @@ export function OverviewPage() {
                       <span className="overview-dashboard-name">{d.name}</span>
                       <span className="overview-dashboard-meta">{new Date(d.updatedAt).toLocaleString('es-ES')}</span>
                     </div>
+                    {/* Mini preview para charts tipo barras conectados a datos del usuario */}
+                    <div className="overview-dashboard-preview" aria-hidden>
+                      {(() => {
+                        const chart = (d.charts ?? [])[0];
+                        const source = (chart?.config as any)?.source ?? 'ventas';
+                        const data = (() => {
+                          if (source === 'ventas' && commerce?.monthlyRevenue) {
+                            return commerce.monthlyRevenue.map((p) => ({ name: p.label, value: p.revenue }));
+                          }
+                          if (source === 'clientes' && commerce?.monthlyRevenue) {
+                            return commerce.monthlyRevenue.map((p) => ({ name: p.label, value: p.customers }));
+                          }
+                          if (source === 'rentabilidad' && overview) {
+                            return overview.items.slice(0, 5).map((item) => ({ name: item.name, value: Math.max(item.pvp - item.cost, 0) }));
+                          }
+                          return [] as Array<{ name: string; value: number }>;
+                        })();
+                        if (!chart || chart.type !== 'bar' || data.length === 0) {
+                          return null;
+                        }
+                        return (
+                          <ResponsiveContainer width={240} height={80}>
+                            <BarChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+                              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.2)" />
+                              <XAxis dataKey="name" hide />
+                              <YAxis hide />
+                              <Bar dataKey="value" fill="#4ECDC4" radius={[4, 4, 0, 0]} />
+                            </BarChart>
+                          </ResponsiveContainer>
+                        );
+                      })()}
+                    </div>
                     <div className="overview-dashboard-actions">
                       <button
                         type="button"
