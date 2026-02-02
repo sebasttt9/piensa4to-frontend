@@ -778,7 +778,9 @@
   border-radius: 8px;
   color: var(--dp-overview-strong-text);
   font-size: 13px; /* tamaño de texto más contenido */
-  transition: border-color 200ms ease, box-shadow 200ms ease;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
 }
 
 .overview-chart-input:hover,
